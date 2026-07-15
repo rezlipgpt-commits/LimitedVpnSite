@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Limited VPN — یک تونل، بدون دیوار</title>
+<meta name="description" content="کانفیگ نامحدود و پرسرعت، خرید در چند دقیقه از طریق تلگرام.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#F6F7FC;
+    --bg-2:#ECEFFC;
+    --surface:rgba(255,255,255,0.72);
+    --surface-solid:#FFFFFF;
+    --border:rgba(28,30,42,0.08);
+    --text:#1C1E2A;
+    --muted:#6B7086;
+    --accent-1:#6D5DF6;
+    --accent-2:#35C8F0;
+    --accent-grad:linear-gradient(135deg,#6D5DF6,#35C8F0);
+    --pink:#FF6B93;
+    --shadow-soft:0 20px 40px -20px rgba(109,93,246,0.30);
+    --shadow-tiny:0 8px 20px -10px rgba(28,30,42,0.15);
+    --radius-xl:28px;
+    --radius-lg:22px;
+    --radius-md:16px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 500px at 88% -8%, rgba(53,200,240,0.16), transparent 60%),
+      radial-gradient(800px 460px at 6% 6%, rgba(109,93,246,0.14), transparent 55%),
+      radial-gradient(700px 500px at 50% 110%, rgba(255,107,147,0.10), transparent 60%),
+      var(--bg-1);
+    color:var(--text);
+    font-family:'Vazirmatn', sans-serif;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .inter{font-family:'Inter','Vazirmatn',sans-serif; direction:ltr; unicode-bidi:plaintext;}
+  a{color:inherit;}
+  img,svg{display:block; max-width:100%;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px;}
+  :focus-visible{outline:2px solid var(--accent-1); outline-offset:3px; border-radius:6px;}
+
+  /* ---------- nav ---------- */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(246,247,252,0.72);
+    backdrop-filter:blur(16px) saturate(160%);
+    -webkit-backdrop-filter:blur(16px) saturate(160%);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-inner{display:flex; align-items:center; justify-content:space-between; padding:14px 24px; max-width:1120px; margin:0 auto;}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:800; font-size:18px; letter-spacing:-0.02em;}
+  .brand-mark{
+    width:32px; height:32px; border-radius:10px; background:var(--accent-grad);
+    box-shadow:var(--shadow-tiny);
+  }
+  .nav-links{display:flex; gap:8px; font-size:14px; color:var(--muted);}
+  .nav-links a{text-decoration:none; transition:all .15s; padding:9px 16px; border-radius:999px;}
+  .nav-links a:hover{color:var(--text); background:rgba(28,30,42,0.05);}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 22px; border-radius:999px; font-weight:700; font-size:14.5px;
+    text-decoration:none; border:1px solid transparent; cursor:pointer;
+    transition:transform .15s cubic-bezier(.34,1.56,.64,1), box-shadow .15s ease, opacity .15s ease;
+    font-family:'Vazirmatn',sans-serif;
+  }
+  .btn:active{transform:scale(0.96);}
+  .btn-primary{background:var(--accent-grad); color:#fff; box-shadow:var(--shadow-soft);}
+  .btn-primary:hover{transform:translateY(-2px) scale(1.01); box-shadow:0 24px 44px -18px rgba(109,93,246,0.45);}
+  .btn-ghost{background:var(--surface-solid); border-color:var(--border); color:var(--text); box-shadow:var(--shadow-tiny);}
+  .btn-ghost:hover{border-color:var(--accent-1); color:var(--accent-1); transform:translateY(-1px);}
+  @media (max-width:760px){ .nav-links{display:none;} }
+
+  /* ---------- hero ---------- */
+  .hero{padding:72px 0 40px;}
+  .hero-grid{display:grid; grid-template-columns:1.05fr 0.95fr; gap:48px; align-items:center;}
+  @media (max-width:900px){ .hero-grid{grid-template-columns:1fr; gap:56px;} }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'Inter',sans-serif; font-size:12px; font-weight:600; letter-spacing:.08em;
+    color:var(--accent-1); background:rgba(109,93,246,0.10);
+    border:1px solid rgba(109,93,246,0.18); padding:7px 14px; border-radius:999px;
+    text-transform:uppercase; direction:ltr;
+  }
+  h1{
+    font-size:clamp(34px, 5vw, 58px);
+    font-weight:800; letter-spacing:-0.02em; line-height:1.22;
+    margin:20px 0 18px; max-width:14ch;
+  }
+  h1 .grad{
+    background:var(--accent-grad); -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero-sub{color:var(--muted); font-size:18px; max-width:48ch; margin:0 0 32px;}
+  .hero-ctas{display:flex; gap:14px; flex-wrap:wrap;}
+  .hero-trust{display:flex; gap:22px; margin-top:36px; flex-wrap:wrap;}
+  .trust-item{display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--muted);}
+  .trust-item b{color:var(--text); font-family:'Inter',sans-serif;}
+
+  /* ---------- phone mockup (signature) ---------- */
+  .phone-stage{position:relative; display:flex; justify-content:center;}
+  .blob{
+    position:absolute; width:340px; height:340px; border-radius:50%;
+    background:var(--accent-grad); filter:blur(70px); opacity:.35; z-index:0;
+  }
+  .phone{
+    position:relative; z-index:1; width:280px; background:#0F1117; border-radius:44px;
+    padding:14px; box-shadow:0 40px 70px -25px rgba(28,30,42,0.45), 0 0 0 1px rgba(255,255,255,0.06) inset;
+    animation:float 5s ease-in-out infinite;
+  }
+  @keyframes float{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-14px);} }
+  @media (prefers-reduced-motion:reduce){ .phone{animation:none;} }
+  .phone-notch{
+    position:absolute; top:14px; left:50%; transform:translateX(-50%);
+    width:120px; height:26px; background:#0F1117; border-radius:0 0 18px 18px; z-index:2;
+  }
+  .phone-screen{
+    background:linear-gradient(180deg,#F6F7FC,#ECEFFC); border-radius:32px; overflow:hidden;
+    padding:38px 14px 16px; min-height:430px; display:flex; flex-direction:column; gap:10px;
+  }
+  .chat-bot-row{display:flex; gap:8px; align-items:flex-end;}
+  .chat-avatar{width:26px; height:26px; border-radius:50%; background:var(--accent-grad); flex:none;}
+  .bubble{
+    background:var(--surface-solid); border-radius:18px 18px 18px 4px; padding:10px 14px;
+    font-size:12.5px; color:var(--text); box-shadow:var(--shadow-tiny); max-width:86%;
+  }
+  .chip-row{display:flex; flex-direction:column; gap:8px; margin-top:6px;}
+  .chip{
+    background:var(--surface-solid); border:1px solid var(--border); border-radius:14px;
+    padding:10px 12px; font-size:12px; font-weight:600; text-align:center;
+    box-shadow:var(--shadow-tiny);
+  }
+  .chip.active{background:var(--accent-grad); color:#fff; border-color:transparent;}
+  .phone-home{width:110px; height:4px; background:#0F1117; opacity:.5; border-radius:99px; margin:10px auto 0;}
+
+  /* ---------- sections ---------- */
+  section{padding:56px 0;}
+  .section-head{max-width:60ch; margin-bottom:36px;}
+  .kicker{
+    font-family:'Inter',sans-serif; font-size:12px; font-weight:600; letter-spacing:.1em;
+    color:var(--accent-1); text-transform:uppercase; direction:ltr; display:block; margin-bottom:10px;
+  }
+  h2{font-size:clamp(24px,3.2vw,32px); font-weight:800; letter-spacing:-0.01em; margin:0 0 12px;}
+  .section-head p{color:var(--muted); margin:0; font-size:16px;}
+
+  /* plan card */
+  .plan-card{
+    background:var(--surface); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    border:1px solid var(--border); border-radius:var(--radius-xl);
+    padding:44px; display:grid; grid-template-columns:1.2fr 1fr; gap:40px; align-items:center;
+    box-shadow:var(--shadow-soft);
+  }
+  @media (max-width:800px){ .plan-card{grid-template-columns:1fr; padding:28px;} }
+  .plan-name{font-weight:800; font-size:22px; margin:0 0 16px;}
+  .plan-feats{list-style:none; margin:0; padding:0; display:grid; gap:12px; color:var(--muted); font-size:15px;}
+  .plan-feats li{display:flex; gap:10px; align-items:flex-start;}
+  .feat-check{
+    flex:none; width:20px; height:20px; border-radius:50%; background:var(--accent-grad);
+    display:flex; align-items:center; justify-content:center; margin-top:1px;
+  }
+  .price-box{
+    background:var(--surface-solid); border:1px solid var(--border); border-radius:var(--radius-lg);
+    padding:30px; text-align:center; box-shadow:var(--shadow-tiny);
+  }
+  .price-old{font-family:'Inter',sans-serif; color:var(--muted); text-decoration:line-through; font-size:14px; direction:ltr;}
+  .price-now{font-size:42px; font-weight:800; margin:6px 0 2px; font-family:'Inter',sans-serif;}
+  .price-unit{color:var(--muted); font-size:14px; margin-bottom:20px;}
+  .code-pill{
+    display:inline-flex; align-items:center; gap:8px; font-family:'Inter',sans-serif; font-weight:600;
+    font-size:12px; color:var(--pink); background:rgba(255,107,147,0.10); border:1px solid rgba(255,107,147,0.22);
+    padding:7px 14px; border-radius:999px; margin-bottom:20px; direction:ltr;
+  }
+
+  /* how it works */
+  .steps-wrap{position:relative;}
+  .steps-curve{position:absolute; top:46px; left:0; right:0; z-index:0; opacity:.5;}
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:24px; position:relative; z-index:1;}
+  @media (max-width:800px){ .steps{grid-template-columns:1fr;} .steps-curve{display:none;} }
+  .step{
+    background:var(--surface-solid); border:1px solid var(--border); border-radius:var(--radius-lg);
+    padding:28px; box-shadow:var(--shadow-tiny);
+  }
+  .step-num{
+    width:36px; height:36px; border-radius:50%; background:var(--accent-grad); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-family:'Inter',sans-serif;
+    font-weight:700; font-size:14px; margin-bottom:16px;
+  }
+  .step h3{margin:0 0 8px; font-size:17px;}
+  .step p{margin:0; color:var(--muted); font-size:14px;}
+
+  /* features */
+  .features{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  @media (max-width:800px){ .features{grid-template-columns:1fr 1fr;} }
+  @media (max-width:520px){ .features{grid-template-columns:1fr;} }
+  .feat{
+    background:var(--surface-solid); border:1px solid var(--border); border-radius:var(--radius-md);
+    padding:20px; box-shadow:var(--shadow-tiny); transition:transform .15s ease;
+  }
+  .feat:hover{transform:translateY(-3px);}
+  .feat-icon{
+    width:40px; height:40px; border-radius:12px; background:rgba(109,93,246,0.10);
+    display:flex; align-items:center; justify-content:center; font-size:19px; margin-bottom:12px;
+  }
+  .feat h3{font-size:15px; margin:0 0 6px;}
+  .feat p{color:var(--muted); font-size:13.5px; margin:0;}
+
+  /* reviews */
+  .reviews{display:grid; grid-template-columns:repeat(2,1fr); gap:18px;}
+  @media (max-width:720px){ .reviews{grid-template-columns:1fr;} }
+  .review{
+    background:var(--surface-solid); border:1px solid var(--border); border-radius:var(--radius-lg);
+    padding:24px; box-shadow:var(--shadow-tiny);
+  }
+  .stars{color:var(--pink); font-size:13px; letter-spacing:2px; margin-bottom:10px;}
+  .review p{margin:0; font-size:14.5px; color:var(--text);}
+  .review small{color:var(--muted); display:block; margin-top:12px; font-size:12.5px; font-family:'Inter',sans-serif;}
+
+  /* faq — iOS settings style list */
+  .faq-list{
+    background:var(--surface-solid); border:1px solid var(--border); border-radius:var(--radius-lg);
+    overflow:hidden; box-shadow:var(--shadow-tiny);
+  }
+  .faq-item{border-bottom:1px solid var(--border);}
+  .faq-item:last-child{border-bottom:none;}
+  .faq-q{
+    width:100%; text-align:right; background:none; border:none; color:var(--text);
+    font-family:inherit; font-size:15.5px; font-weight:700; padding:20px 22px; cursor:pointer;
+    display:flex; justify-content:space-between; align-items:center; gap:16px;
+  }
+  .faq-q .chevron{
+    color:var(--accent-1); transition:transform .25s ease; flex:none;
+  }
+  .faq-item.open .chevron{transform:rotate(90deg);}
+  .faq-a{max-height:0; overflow:hidden; transition:max-height .25s ease; color:var(--muted); font-size:14.5px;}
+  .faq-a-inner{padding:0 22px 20px;}
+
+  /* referral strip */
+  .referral{
+    background:var(--accent-grad); border-radius:var(--radius-xl);
+    padding:40px; display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap;
+    box-shadow:var(--shadow-soft); color:#fff;
+  }
+  .referral h3{margin:0 0 8px; font-size:20px;}
+  .referral p{margin:0; color:rgba(255,255,255,0.85); font-size:14px; max-width:46ch;}
+  .referral .btn-ghost{background:#fff; color:var(--accent-1); border-color:transparent;}
+
+  /* footer */
+  footer{padding:36px 0 48px; color:var(--muted); font-size:13px;}
+  .footer-inner{display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px;}
+  footer a{text-decoration:none; color:var(--muted);}
+  footer a:hover{color:var(--accent-1);}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark"></span> Limited VPN</div>
+    <nav class="nav-links">
+      <a href="#plan">قیمت</a>
+      <a href="#how">نحوه خرید</a>
+      <a href="#faq">سوالات متداول</a>
+    </nav>
+    <a class="btn btn-primary" href="https://t.me/YourBotUsername" target="_blank" rel="noopener">شروع در تلگرام</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">NO SERVER · NO LOGS · 24/7</span>
+        <h1>یک تونل ساده،<br><span class="grad">بدون دیوار.</span></h1>
+        <p class="hero-sub">کانفیگ اختصاصی و پرسرعت، بدون محدودیت حجم. خرید و تحویل، هر دو داخل تلگرام، در چند دقیقه.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="https://t.me/YourBotUsername" target="_blank" rel="noopener">شروع در تلگرام ⟵</a>
+          <a class="btn btn-ghost" href="#plan">دیدن قیمت</a>
+        </div>
+        <div class="hero-trust">
+          <div class="trust-item">⭐️ <b>۴.۹</b> از ۵ رضایت</div>
+          <div class="trust-item">⚡️ تحویل <b>زیر ۱۰ دقیقه</b></div>
+          <div class="trust-item">🔒 <b>بدون لاگ</b></div>
+        </div>
+      </div>
+
+      <div class="phone-stage" aria-hidden="true">
+        <div class="blob"></div>
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="chat-bot-row">
+              <div class="chat-avatar"></div>
+              <div class="bubble">👋 سلام! به Limited VPN خوش اومدی.<br>یکی از گزینه‌ها رو انتخاب کن:</div>
+            </div>
+            <div class="chip-row">
+              <div class="chip active">🛒 خرید کانفیگ (سرور) 🚀</div>
+              <div class="chip">🎁 دریافت تست رایگان</div>
+              <div class="chip">📖 آموزش نصب و اتصال</div>
+              <div class="chip">👥 دعوت دوستان و تخفیف ویژه</div>
+              <div class="chip">❓ سوالات متداول و قوانین</div>
+            </div>
+            <div class="phone-home"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="plan">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Pricing</span>
+        <h2>یک پلن. بدون پیچیدگی.</h2>
+        <p>یک سرور، نامحدود، برای یک ماه کامل — بدون بسته‌بندی‌های گیج‌کننده.</p>
+      </div>
+      <div class="plan-card">
+        <div>
+          <p class="plan-name">🚀 سرور نامحدود یک ماهه</p>
+          <ul class="plan-feats">
+            <li><span class="feat-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span> بدون محدودیت حجم و سرعت</li>
+            <li><span class="feat-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span> بدون ثبت لاگ از فعالیت شما</li>
+            <li><span class="feat-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span> سازگار با اندروید، آیفون، ویندوز و مک</li>
+            <li><span class="feat-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span> تحویل کانفیگ در چند دقیقه پس از پرداخت</li>
+            <li><span class="feat-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span> پشتیبانی مستقیم در تلگرام</li>
+          </ul>
+        </div>
+        <div class="price-box">
+          <div class="code-pill">🎟 کد تخفیف داخل ربات فعاله</div>
+          <div class="price-now inter">۱۹۹,۰۰۰</div>
+          <div class="price-unit">تومان / یک ماه</div>
+          <a class="btn btn-primary" style="width:100%; justify-content:center;" href="https://t.me/YourBotUsername" target="_blank" rel="noopener">خرید در تلگرام</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">How it works</span>
+        <h2>سه قدم تا اتصال</h2>
+        <p>هیچ سرور، هاست یا تنظیمات فنی لازم نیست — همه‌چیز داخل تلگرام انجام می‌شود.</p>
+      </div>
+      <div class="steps-wrap">
+        <svg class="steps-curve" viewBox="0 0 1000 40" preserveAspectRatio="none">
+          <path d="M 80 20 C 300 -20, 380 60, 500 20 C 620 -20, 700 60, 920 20" fill="none" stroke="#6D5DF6" stroke-width="2" stroke-dasharray="1 10" stroke-linecap="round"/>
+        </svg>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num inter">1</div>
+            <h3>ربات را باز کن</h3>
+            <p>وارد ربات تلگرام شو، پلن را انتخاب کن و در صورت داشتن کد تخفیف واردش کن.</p>
+          </div>
+          <div class="step">
+            <div class="step-num inter">2</div>
+            <h3>پرداخت را انجام بده</h3>
+            <p>مبلغ فاکتور را کارت‌به‌کارت کن و رسید را همان‌جا برای تیم ما بفرست.</p>
+          </div>
+          <div class="step">
+            <div class="step-num inter">3</div>
+            <h3>کانفیگ را وصل کن</h3>
+            <p>کانفیگ اختصاصی‌ات را دریافت کن، در اپلیکیشن وارد کن و متصل شو.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Why Limited VPN</span>
+        <h2>چرا کاربرها می‌مونن</h2>
+      </div>
+      <div class="features">
+        <div class="feat"><div class="feat-icon">⚡</div><h3>سرعت پایدار</h3><p>سرور اختصاصی، نه اشتراکی؛ بدون افت سرعت در ساعات پرترافیک.</p></div>
+        <div class="feat"><div class="feat-icon">🔒</div><h3>حریم خصوصی</h3><p>هیچ لاگی از بازدید یا فعالیت شما نگه‌داری نمی‌شود.</p></div>
+        <div class="feat"><div class="feat-icon">📱</div><h3>چندسکویی</h3><p>روی اندروید، آیفون، ویندوز و مک با اپ‌های رایج قابل استفاده است.</p></div>
+        <div class="feat"><div class="feat-icon">💬</div><h3>پشتیبانی زنده</h3><p>پاسخ‌گویی مستقیم در تلگرام، بدون تیکت و بدون انتظار طولانی.</p></div>
+        <div class="feat"><div class="feat-icon">🎟</div><h3>تخفیف پویا</h3><p>کد تخفیف فصلی و سیستم دعوت دوستان با تخفیف پلکانی.</p></div>
+        <div class="feat"><div class="feat-icon">📊</div><h3>وضعیت شفاف</h3><p>وضعیت آنلاین‌بودن سرور همیشه از داخل ربات قابل مشاهده است.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Reviews</span>
+        <h2>تجربه‌ی کاربرها</h2>
+      </div>
+      <div class="reviews">
+        <div class="review">
+          <div class="stars">★★★★★</div>
+          <p>سرعتش عالیه، حتی موقع پیک ترافیک هم قطع نمی‌شه.</p>
+          <small>کاربر پلن یک‌ماهه</small>
+        </div>
+        <div class="review">
+          <div class="stars">★★★★★</div>
+          <p>پشتیبانیش خیلی سریع جواب داد، کمتر از ۵ دقیقه کانفیگ رو گرفتم.</p>
+          <small>کاربر پلن یک‌ماهه</small>
+        </div>
+        <div class="review">
+          <div class="stars">★★★★★</div>
+          <p>یک ماهه استفاده می‌کنم، حتی یک‌بار هم قطع نشده.</p>
+          <small>کاربر پلن یک‌ماهه</small>
+        </div>
+        <div class="review">
+          <div class="stars">★★★★★</div>
+          <p>قیمتش نسبت به بقیه واقعاً منصفانه‌ست، با کد تخفیف حتی بهتر شد.</p>
+          <small>کاربر پلن یک‌ماهه</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">FAQ</span>
+        <h2>سوالات متداول</h2>
+      </div>
+      <div class="faq-list" id="faq-list">
+        <div class="faq-item">
+          <button class="faq-q">سرعتش چطوره؟ <span class="chevron">›</span></button>
+          <div class="faq-a"><div class="faq-a-inner">سرورهای اختصاصی داریم، نه اشتراکی که چند نفر همزمان روش باشن و کند بشه.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">واقعاً نامحدوده؟ <span class="chevron">›</span></button>
+          <div class="faq-a"><div class="faq-a-inner">بله، نه محدودیت حجمی داریم و نه سرعت رو بعد از حجم مشخصی کم می‌کنیم.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">اطلاعاتم لو نمی‌ره؟ <span class="chevron">›</span></button>
+          <div class="faq-a"><div class="faq-a-inner">هیچ لاگی از فعالیت شما ذخیره نمی‌شود؛ شماره تماس فقط برای احراز هویت و پشتیبانی استفاده می‌شود.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">بعد از پرداخت چقدر طول می‌کشه کانفیگ برسه؟ <span class="chevron">›</span></button>
+          <div class="faq-a"><div class="faq-a-inner">معمولاً چند دقیقه؛ فیش را بفرستید تا تیم پشتیبانی بلافاصله بررسی و کانفیگ را ارسال کند.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">روی چه دستگاه‌هایی کار می‌کنه؟ <span class="chevron">›</span></button>
+          <div class="faq-a"><div class="faq-a-inner">اندروید، آیفون، ویندوز و مک — راهنمای نصب کامل داخل ربات موجود است.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="referral">
+        <div>
+          <h3>👥 دوستاتو دعوت کن، تخفیف بگیر</h3>
+          <p>لینک اختصاصی خودت رو از داخل ربات بردار؛ با هر دعوت موفق، تخفیفت خودکار بالاتر می‌ره.</p>
+        </div>
+        <a class="btn btn-ghost" href="https://t.me/YourBotUsername" target="_blank" rel="noopener">مشاهده لینک دعوت من</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div>© Limited VPN — تمام خرید و پشتیبانی از طریق تلگرام انجام می‌شود.</div>
+    <div style="display:flex; gap:20px;">
+      <a href="https://t.me/LimitedVpnCH" target="_blank" rel="noopener">کانال تلگرام</a>
+      <a href="https://t.me/YourBotUsername" target="_blank" rel="noopener">ربات فروش</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.faq-item').forEach(function(item){
+    var q = item.querySelector('.faq-q');
+    var a = item.querySelector('.faq-a');
+    q.addEventListener('click', function(){
+      var isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(function(other){
+        if(other !== item){
+          other.classList.remove('open');
+          other.querySelector('.faq-a').style.maxHeight = null;
+        }
+      });
+      if(isOpen){
+        item.classList.remove('open');
+        a.style.maxHeight = null;
+      } else {
+        item.classList.add('open');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
